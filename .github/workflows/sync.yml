@@ -54,7 +54,7 @@ jobs:
         if: steps.spec.outputs.changed == 'true'
         run: |
           cp /tmp/live.json openapi.json
-          { echo "## $(date -u +%Y-%m-%dT%H:%MZ)"; echo; cat /tmp/changelog.txt; echo; cat CHANGELOG.md 2>/dev/null; } > /tmp/cl.md && mv /tmp/cl.md CHANGELOG.md
+          { echo "## $(date -u +%Y-%m-%dT%H:%MZ)"; echo; cat /tmp/changelog.txt; echo; cat CHANGELOG.md 2>/dev/null || true; } > /tmp/cl.md && mv /tmp/cl.md CHANGELOG.md
           git config user.name "rendobar-bot" && git config user.email "bot@rendobar.com"
           git add openapi.json CHANGELOG.md && git commit -m "chore: sync the published spec"
           git pull --rebase && git push
