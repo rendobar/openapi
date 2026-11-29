@@ -1,0 +1,181 @@
+## 2026-11-29T22:15Z
+
+44 changes: 2 error, 0 warning, 42 info
+error	[response-body-wrapped-in-one-of]
+	in API POST /assets
+		the response body was restructured into a oneOf, so a field that was previously guaranteed may no longer be present
+
+error	[response-property-one-of-added] at /t/live.json
+	in API POST /compose/validate
+		added `subschema #1, subschema #2` to the `data` response property `oneOf` list for the response status `200`
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /account/capabilities
+		added the required property `data/limits/cpuBurstCores` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /account/capabilities
+		added the required property `data/limits/gpuCards` to the response with the `200` status
+
+info	[response-optional-property-removed] at /a/openapi.json
+	in API POST /assets
+		removed the optional property `upload` from the response with the `200` status
+
+info	[response-property-became-enum] at /t/live.json
+	in API POST /assets
+		the `status` response property for the response status `200` was restricted to a list of enum values
+
+info	[endpoint-added] at /t/live.json
+	in API GET /billing/auto-recharge
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API PUT /billing/auto-recharge
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API POST /billing/auto-recharge/card
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API POST /billing/checkout/credits/charge
+		endpoint added
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /billing/checkout/plan
+		added the new optional request property `interval`
+
+info	[request-property-enum-value-added] at /t/live.json
+	in API POST /billing/checkout/plan
+		added the new `max` enum value to the request property `plan`
+
+info	[response-required-property-added] at /t/live.json
+	in API POST /billing/checkout/plan
+		added the required property `data/oneOf[subschema #2]/charge` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API POST /billing/checkout/plan
+		added the required property `data/oneOf[subschema #2]/effectiveAt` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API POST /billing/checkout/plan/charge
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API GET /billing/checkout/{id}
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API GET /billing/details
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API PUT /billing/details
+		endpoint added
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/history
+		added the required property `data/items/forPlan` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/history
+		added the required property `meta/pages` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API GET /billing/history/{id}
+		endpoint added
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/payment-methods
+		added the required property `data/items/isBackup` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/payment-methods
+		added the required property `data/items/label` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API PATCH /billing/payment-methods/{id}/backup
+		endpoint added
+
+info	[response-required-property-added] at /t/live.json
+	in API PATCH /billing/payment-methods/{id}/default
+		added the required property `data/overdue` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API GET /billing/pending-payments
+		endpoint added
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/state
+		added the required property `data/chargeableMethods` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/state
+		added the required property `data/subscription/downgradesAtPeriodEnd` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/state
+		added the required property `data/subscription/scheduledChange` to the response with the `200` status
+
+info	[new-optional-request-property] at /t/live.json
+	in API PATCH /billing/subscription
+		added the new optional request property `comment`
+
+info	[new-optional-request-property] at /t/live.json
+	in API PATCH /billing/subscription
+		added the new optional request property `reason`
+
+info	[endpoint-added] at /t/live.json
+	in API DELETE /billing/subscription/scheduled-change
+		endpoint added
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/transactions
+		added the required property `data/items/paymentMethod` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/transactions
+		added the required property `meta/pages` to the response with the `200` status
+
+info	[response-property-one-of-removed] at /a/openapi.json
+	in API POST /compose/validate
+		removed `subschema #1, subschema #2` from the `data` response property `oneOf` list for the response status `200`
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /jobs
+		added the required property `meta/pages` to the response with the `200` status
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitFfmpegJob]/params/gpu`
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /orgs/current/settings
+		added the required property `data/renewalReceiptsEnabled` to the response with the `200` status
+
+info	[new-optional-request-property] at /t/live.json
+	in API PATCH /orgs/current/settings
+		added the new optional request property `renewalReceiptsEnabled`
+
+info	[response-required-property-added] at /t/live.json
+	in API PATCH /orgs/current/settings
+		added the required property `data/renewalReceiptsEnabled` to the response with the `200` status
+
+info	[response-property-type-specialized] at /t/live.json
+	in API GET /webhooks/deliveries
+		the `meta/offset` response's property `type` was narrowed from `number` to `integer` for status `200`
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /webhooks/deliveries
+		added the required property `meta/page` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /webhooks/deliveries
+		added the required property `meta/pages` to the response with the `200` status
+
+info	[response-property-type-specialized] at /t/live.json
+	in API POST /webhooks/endpoints/{id}/test
+		the `data/statusCode` response's property `type` was narrowed from `number, null` to `integer, null` for status `200`
+
+
+
