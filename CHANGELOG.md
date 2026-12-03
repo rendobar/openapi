@@ -1,3 +1,12 @@
+## 2026-12-03T00:12Z
+
+1 changes: 0 error, 0 warning, 1 info
+info	[new-optional-request-property] at /t/live.json
+	in API POST /billing/checkout/credits/charge
+		added the new optional request property `autoRecharge`
+
+
+
 ## 2026-11-29T22:15Z
 
 44 changes: 2 error, 0 warning, 42 info

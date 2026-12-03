@@ -9388,11 +9388,11 @@
                       }
                     },
                     "required": [
-                      "enabled",
                       "threshold",
                       "amount",
                       "monthlyLimit",
-                      "consent"
+                      "consent",
+                      "enabled"
                     ],
                     "type": "object"
                   }
@@ -9730,6 +9730,39 @@
                     "pattern": "^[A-Za-z0-9_-]+$",
                     "type": "string"
                   },
+                  "autoRecharge": {
+                    "description": "Turn on automatic recharge with these terms once this purchase is paid: at once for a card, when it clears for a bank debit. The method charged becomes the default, which recharges charge. Omitted: automatic recharge is left as it is.",
+                    "properties": {
+                      "amount": {
+                        "maximum": 10000,
+                        "minimum": 25,
+                        "type": "number"
+                      },
+                      "consent": {
+                        "description": "The account owner agreed to the charges described by these three amounts",
+                        "enum": [
+                          true
+                        ],
+                        "type": "boolean"
+                      },
+                      "monthlyLimit": {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "threshold": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "threshold",
+                      "amount",
+                      "monthlyLimit",
+                      "consent"
+                    ],
+                    "type": "object"
+                  },
                   "paymentMethodId": {
                     "description": "Which saved method to charge, one of GET /billing/state chargeableMethods. Omitted: the default. A method that is not this organization's is not charged (needs_checkout).",
                     "type": "string"
@@ -9784,7 +9817,7 @@
                 }
               }
             },
-            "description": "Invalid amount"
+            "description": "Invalid amount or automatic recharge terms"
           },
           "401": {
             "content": {
