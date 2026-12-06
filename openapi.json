@@ -6055,6 +6055,127 @@
         ],
         "type": "string"
       },
+      "ServiceComponent": {
+        "properties": {
+          "id": {
+            "example": "compose",
+            "type": "string"
+          },
+          "name": {
+            "example": "Compose API",
+            "type": "string"
+          },
+          "status": {
+            "description": "`operational`: working normally. `degraded`: some requests are affected. `outage`: not working.",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ServiceStatusChangedData": {
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operational",
+                  "degraded",
+                  "outage"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operational",
+                  "degraded",
+                  "outage"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "component",
+          "name",
+          "status",
+          "previous",
+          "page"
+        ],
+        "type": "object"
+      },
+      "ServiceStatusChangedWebhookEvent": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ServiceStatusChangedData"
+          },
+          "deliveryId": {
+            "description": "Unique per delivery. Retries of one delivery share it",
+            "type": "string"
+          },
+          "event": {
+            "enum": [
+              "service.status_changed"
+            ],
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "When the event happened (Unix ms)",
+            "type": "integer"
+          },
+          "version": {
+            "description": "Envelope version. A new version is a new shape",
+            "enum": [
+              "1"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+              "V1"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "event",
+          "deliveryId",
+          "timestamp",
+          "orgId",
+          "data"
+        ],
+        "type": "object"
+      },
       "SettledDelivery": {
         "properties": {
           "path": {
@@ -7030,6 +7151,7 @@
             "job.delivery_succeeded": "#/components/schemas/JobDeliverySucceededWebhookEvent",
             "job.failed": "#/components/schemas/JobFailedWebhookEvent",
             "job.started": "#/components/schemas/JobStartedWebhookEvent",
+            "service.status_changed": "#/components/schemas/ServiceStatusChangedWebhookEvent",
             "test": "#/components/schemas/TestWebhookEvent"
           },
           "propertyName": "event"
@@ -7064,6 +7186,9 @@
           },
           {
             "$ref": "#/components/schemas/BalanceDepletedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceStatusChangedWebhookEvent"
           },
           {
             "$ref": "#/components/schemas/TestWebhookEvent"
@@ -7121,7 +7246,7 @@
       "name": "Rendobar Support",
       "url": "https://rendobar.com/"
     },
-    "description": "Serverless media processing API. Watermark, transcode, caption, redact, and render videos with one API call. Credit-based billing. MCP-native for AI agents.",
+    "description": "Serverless media processing API. Watermark, transcode, caption, redact, and render videos with one API call. Credit-based billing. MCP-native for AI agents. Live service status and incident updates are on [status.rendobar.com](https://status.rendobar.com).",
     "license": {
       "name": "Proprietary",
       "url": "https://rendobar.com/terms/"
@@ -12434,6 +12559,13 @@
                               "description": "True when a move to a cheaper plan, or to monthly billing, waits for the end of the paid period instead of crediting the difference",
                               "type": "boolean"
                             },
+                            "paymentMethodNeededBy": {
+                              "description": "Unix ms by which this plan needs a payment method saved with Rendobar's current payment provider to keep renewing, or null when nothing is needed",
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
                             "scheduledChange": {
                               "description": "A move waiting for the end of the paid period, or null",
                               "properties": {
@@ -12474,6 +12606,7 @@
                             "currentPeriodStart",
                             "changesInPlace",
                             "downgradesAtPeriodEnd",
+                            "paymentMethodNeededBy",
                             "scheduledChange"
                           ],
                           "type": [
@@ -18248,6 +18381,143 @@
         ]
       }
     },
+    "/status": {
+      "get": {
+        "description": "Current status of the Rendobar API, webhooks, realtime updates and each media API. Public, no credential required. Updated at most once a minute. The same information is on https://status.rendobar.com.",
+        "operationId": "getServiceStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "components": {
+                          "items": {
+                            "$ref": "#/components/schemas/ServiceComponent"
+                          },
+                          "type": "array"
+                        },
+                        "page": {
+                          "example": "https://status.rendobar.com",
+                          "format": "uri",
+                          "type": "string"
+                        },
+                        "status": {
+                          "description": "`operational`: working normally. `degraded`: some requests are affected. `outage`: not working.",
+                          "enum": [
+                            "operational",
+                            "degraded",
+                            "outage"
+                          ],
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "example": "2026-12-06T10:00:00.000Z",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "components",
+                        "page",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Overall status and one entry per component"
+          }
+        },
+        "security": [],
+        "summary": "Get service status",
+        "tags": [
+          "Status"
+        ],
+        "x-scope-exempt": "public: status must be readable by anyone, including when an account is the thing that broke"
+      }
+    },
+    "/status/{component}": {
+      "get": {
+        "description": "Status of one component. Answers 200 when it is operational and 503 when it is degraded or down, so an uptime monitor can watch it directly.",
+        "operationId": "getComponentStatus",
+        "parameters": [
+          {
+            "description": "One of: api, webhooks, realtime, ffmpeg, compose, captions, image",
+            "in": "path",
+            "name": "component",
+            "required": true,
+            "schema": {
+              "description": "One of: api, webhooks, realtime, ffmpeg, compose, captions, image",
+              "example": "ffmpeg",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ServiceComponent"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Operational"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No such component"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ServiceComponent"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Degraded or down"
+          }
+        },
+        "security": [],
+        "summary": "Get one component's status",
+        "tags": [
+          "Status"
+        ],
+        "x-scope-exempt": "public: uptime monitors poll this without a credential"
+      }
+    },
     "/storage": {
       "get": {
         "operationId": "listStorage",
@@ -23037,7 +23307,8 @@
                         "job.delivery_failed",
                         "job.deliveries_settled",
                         "balance.low",
-                        "balance.depleted"
+                        "balance.depleted",
+                        "service.status_changed"
                       ],
                       "type": "string"
                     },
@@ -23347,7 +23618,8 @@
                         "job.delivery_failed",
                         "job.deliveries_settled",
                         "balance.low",
-                        "balance.depleted"
+                        "balance.depleted",
+                        "service.status_changed"
                       ],
                       "type": "string"
                     },
@@ -23736,6 +24008,10 @@
     {
       "description": "Connect your own buckets, then read from them and deliver to them by id",
       "name": "Storage"
+    },
+    {
+      "description": "Public service status, the same information as status.rendobar.com",
+      "name": "Status"
     }
   ],
   "webhooks": {
@@ -24584,6 +24860,91 @@
           }
         },
         "summary": "A job started running",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "service.status_changed": {
+      "post": {
+        "description": "A status page product changed state and held it for two checks a minute apart. Opt-in. Rendobar POSTs this body to every active endpoint subscribed to `service.status_changed`. Verify the signature over the raw body before parsing it. Answer with any 2xx: anything else is retried with backoff.",
+        "parameters": [
+          {
+            "description": "`sha256=<hex HMAC-SHA256 of \"<timestamp>.<raw body>\">` with the endpoint signing secret",
+            "in": "header",
+            "name": "x-rendobar-signature",
+            "required": true,
+            "schema": {
+              "description": "`sha256=<hex HMAC-SHA256 of \"<timestamp>.<raw body>\">` with the endpoint signing secret",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The same signature made with the previous secret, for 24 hours after a rotation",
+            "in": "header",
+            "name": "x-rendobar-signature-previous",
+            "required": false,
+            "schema": {
+              "description": "The same signature made with the previous secret, for 24 hours after a rotation",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unix seconds when the delivery was signed",
+            "in": "header",
+            "name": "x-rendobar-timestamp",
+            "required": true,
+            "schema": {
+              "description": "Unix seconds when the delivery was signed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The event name, as in the body",
+            "in": "header",
+            "name": "x-rendobar-event",
+            "required": true,
+            "schema": {
+              "description": "The event name, as in the body",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The delivery id, as in the body",
+            "in": "header",
+            "name": "x-rendobar-delivery",
+            "required": true,
+            "schema": {
+              "description": "The delivery id, as in the body",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Delivery attempt number, from 1",
+            "in": "header",
+            "name": "x-rendobar-attempt",
+            "required": true,
+            "schema": {
+              "description": "Delivery attempt number, from 1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceStatusChangedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery"
+          }
+        },
+        "summary": "A status page product changed state and held it for two checks a minute apart. Opt-in",
         "tags": [
           "Webhooks"
         ]

@@ -1,3 +1,32 @@
+## 2026-12-06T11:43Z
+
+6 changes: 0 error, 0 warning, 6 info
+info	[webhook-added] at /t/live.json
+	in components/webhooks
+		webhook `service.status_changed` added
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/state
+		added the required property `data/subscription/paymentMethodNeededBy` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API GET /status
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API GET /status/{component}
+		endpoint added
+
+info	[request-property-enum-value-added] at /t/live.json
+	in API POST /webhooks/endpoints
+		added the new `service.status_changed` enum value to the request property `subscribedEvents/items`
+
+info	[request-property-enum-value-added] at /t/live.json
+	in API PATCH /webhooks/endpoints/{id}
+		added the new `service.status_changed` enum value to the request property `subscribedEvents/items`
+
+
+
 ## 2026-12-03T00:12Z
 
 1 changes: 0 error, 0 warning, 1 info
