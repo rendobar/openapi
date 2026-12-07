@@ -1,3 +1,28 @@
+## 2026-12-07T12:58Z
+
+5 changes: 0 error, 0 warning, 5 info
+info	[response-optional-property-added] at /t/live.json
+	in API GET /invitations/{id}/preview
+		added the optional property `data/workspace/logo` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /orgs
+		added the required property `data/items/logoUrl` to the response with the `200` status
+
+info	[response-optional-property-added] at /t/live.json
+	in API GET /orgs/current
+		added the optional property `data/org/logo` to the response with the `200` status
+
+info	[new-optional-request-property] at /t/live.json
+	in API PATCH /orgs/current
+		added the new optional request property `logo`
+
+info	[endpoint-added] at /t/live.json
+	in API GET /orgs/{id}/logo
+		endpoint added
+
+
+
 ## 2026-12-06T11:43Z
 
 6 changes: 0 error, 0 warning, 6 info
