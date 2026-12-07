@@ -1,4 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>rendobar/.github"]
+  "extends": [
+    "local>rendobar/.github"
+  ],
+  "description": "main requires no status check (sync.yml pushes the spec snapshot straight to it), so GitHub's auto-merge would not wait for CI. Renovate merges itself instead, and only once every check on the branch has passed.",
+  "platformAutomerge": false
 }
