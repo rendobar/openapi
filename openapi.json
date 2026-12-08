@@ -16545,7 +16545,7 @@
     },
     "/orgs": {
       "get": {
-        "description": "Returns all organizations the authenticated user is a member of, with their role in each.",
+        "description": "Returns all organizations the authenticated user is a member of, with their role and plan in each, in the order they were joined.",
         "operationId": "listOrgs",
         "responses": {
           "200": {
@@ -16569,6 +16569,10 @@
                           "name": {
                             "type": "string"
                           },
+                          "plan": {
+                            "description": "The workspace's plan ID (free|pro|studio|max), the same as subscription.planId on GET /orgs/current",
+                            "type": "string"
+                          },
                           "role": {
                             "type": "string"
                           },
@@ -16581,7 +16585,8 @@
                           "name",
                           "slug",
                           "role",
-                          "logoUrl"
+                          "logoUrl",
+                          "plan"
                         ],
                         "type": "object"
                       },
@@ -16617,7 +16622,7 @@
         "tags": [
           "Organizations"
         ],
-        "x-scope-exempt": "rule 4, self-description: which organizations this caller acts for, names and roles only"
+        "x-scope-exempt": "rule 4, self-description: which organizations this caller acts for, names, roles and plan ids only"
       },
       "post": {
         "description": "Create a new organization. The authenticated user becomes its first Owner. A free-tier subscription and $0 balance are provisioned automatically. Maximum 5 organizations per user.",
@@ -18534,6 +18539,68 @@
           "Status"
         ],
         "x-scope-exempt": "public: status must be readable by anyone, including when an account is the thing that broke"
+      }
+    },
+    "/status/history": {
+      "get": {
+        "description": "The worst overall status of each UTC day over the last 30 days, oldest first. Only days with a record are listed. Public, no credential required.",
+        "operationId": "getServiceStatusHistory",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "days": {
+                          "items": {
+                            "properties": {
+                              "date": {
+                                "description": "UTC day, YYYY-MM-DD",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "operational",
+                                  "degraded",
+                                  "outage"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "days"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "One entry per recorded day"
+          }
+        },
+        "security": [],
+        "summary": "Get service status history",
+        "tags": [
+          "Status"
+        ],
+        "x-scope-exempt": "public: the uptime history beside the public status, no account data"
       }
     },
     "/status/{component}": {

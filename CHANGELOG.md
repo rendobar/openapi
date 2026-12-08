@@ -1,3 +1,16 @@
+## 2026-12-08T02:52Z
+
+2 changes: 0 error, 0 warning, 2 info
+info	[response-required-property-added] at /t/live.json
+	in API GET /orgs
+		added the required property `data/items/plan` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API GET /status/history
+		endpoint added
+
+
+
 ## 2026-12-07T12:58Z
 
 5 changes: 0 error, 0 warning, 5 info
