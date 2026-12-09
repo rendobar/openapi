@@ -6297,6 +6297,12 @@
           "type": {
             "description": "Job type identifier, such as ffmpeg, ffprobe or compose. GET /jobs/types lists every live type.",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6379,6 +6385,12 @@
             "const": "caption.burn",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6462,6 +6474,12 @@
             "const": "captions.animate",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6545,6 +6563,12 @@
             "const": "compress.target",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6628,6 +6652,12 @@
             "const": "ffmpeg",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6711,6 +6741,12 @@
             "const": "ffprobe",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6794,6 +6830,12 @@
             "const": "image.edit",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6877,6 +6919,12 @@
             "const": "image.generate",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -6960,6 +7008,12 @@
             "const": "image.upscale",
             "description": "Job type",
             "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -14295,8 +14349,25 @@
         ]
       },
       "post": {
-        "description": "Create a new media processing job. Specify the job type, input files, and processing parameters. Use GET /jobs/types to discover available types.",
+        "description": "Create a new media processing job. Specify the job type, input files, and processing parameters. Use GET /jobs/types to discover available types. Any URL input also takes a completed job's output (`{ \"job\": \"job_...\" }`, `job://job_...` or its /dl/ link) and inline `data:image|audio|video/...;base64,` media up to 10 MB. With `wait`, a new job or an idempotent replay is answered 202 with the full job as GET /jobs/{id} returns it, once it is terminal or the wait runs out: read `data.status`.",
         "operationId": "submitJob",
+        "parameters": [
+          {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+              "maximum": 45,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -14390,6 +14461,24 @@
               }
             },
             "description": "Job created and dispatched successfully"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Job"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sent with `wait`: the full job once it is complete, failed or cancelled, or as it stands when the wait ran out (then poll GET /jobs/{id})."
           },
           "400": {
             "content": {
@@ -14815,6 +14904,21 @@
             "schema": {
               "description": "Job ID (e.g., job_abc123)",
               "type": "string"
+            }
+          },
+          {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+              "maximum": 45,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           }
         ],
@@ -23279,7 +23383,7 @@
     },
     "/webhooks/deliveries/{id}/retry": {
       "post": {
-        "description": "Manually retry a failed or cancelled webhook delivery. The delivery is re-enqueued for processing.",
+        "description": "Manually retry a failed or cancelled webhook delivery. The delivery is re-enqueued for processing, even to a disabled endpoint. Shares the limit of 10 per minute per organization with test events.",
         "operationId": "retryWebhookDelivery",
         "parameters": [
           {
@@ -23362,6 +23466,16 @@
               }
             },
             "description": "Delivery is not in a retryable state"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limited (max 10 test events and manual retries per minute)"
           }
         },
         "security": [
@@ -23843,6 +23957,16 @@
               }
             },
             "description": "Endpoint not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Another endpoint of the organization already has this URL"
           }
         },
         "security": [
@@ -23998,7 +24122,7 @@
     },
     "/webhooks/endpoints/{id}/test": {
       "post": {
-        "description": "Send a test webhook event to the endpoint. Works even if the endpoint is disabled. Rate limited to 10 per minute per organization.",
+        "description": "Send a test webhook event to the endpoint. Works even if the endpoint is disabled. Rate limited to 10 per minute per organization, shared with manual retries.",
         "operationId": "testWebhookEndpoint",
         "parameters": [
           {
@@ -24079,7 +24203,7 @@
                 }
               }
             },
-            "description": "Rate limited (max 10 test events per minute)"
+            "description": "Rate limited (max 10 test events and manual retries per minute)"
           }
         },
         "security": [

@@ -1,3 +1,64 @@
+## 2026-12-09T14:34Z
+
+14 changes: 0 error, 0 warning, 14 info
+info	[new-optional-request-parameter] at /t/live.json
+	in API POST /jobs
+		added the new optional `query` request parameter `wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitAnyJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitCaptionBurnJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitCaptionsAnimateJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitCompressTargetJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitFfmpegJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitFfprobeJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitImageEditJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitImageGenerateJob]/wait`
+
+info	[new-optional-request-property] at /t/live.json
+	in API POST /jobs
+		added the new optional request property `anyOf[#/components/schemas/SubmitImageUpscaleJob]/wait`
+
+info	[response-success-status-added] at /t/live.json
+	in API POST /jobs
+		added the success response with the status `202`
+
+info	[new-optional-request-parameter] at /t/live.json
+	in API GET /jobs/{id}
+		added the new optional `query` request parameter `wait`
+
+info	[response-non-success-status-added] at /t/live.json
+	in API POST /webhooks/deliveries/{id}/retry
+		added the non-success response with the status `429`
+
+info	[response-non-success-status-added] at /t/live.json
+	in API PATCH /webhooks/endpoints/{id}
+		added the non-success response with the status `409`
+
+
+
 ## 2026-12-08T02:52Z
 
 2 changes: 0 error, 0 warning, 2 info
