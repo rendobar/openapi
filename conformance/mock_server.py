@@ -249,7 +249,7 @@ class H(BaseHTTPRequestHandler):
                 if digest != submit_hash(req):
                     return self.send(409, err("CONFLICT", f'Idempotency key "{key}" is already bound to job {job_id}, '
                                               "submitted with a different type, inputs or params. Use a new key.", {"jobId": job_id}))
-                return self.send(200, {"data": {"id": job_id, "status": "waiting", "idempotent": True}})
+                return self.send(200, {"data": {"id": job_id, "status": "waiting", "terminal": False, "idempotent": True}})
             job_id = f"job_{len(CREATED) + 1:04d}"
             CREATED[key if key is not None else f"__nokey_{job_id}"] = (job_id, submit_hash(req))
             if STATE["cancel_created"]:
@@ -262,7 +262,7 @@ class H(BaseHTTPRequestHandler):
             if STATE["stall_submit"]:
                 STATE["stall_submit"] = False
                 time.sleep(6)  # the job exists; the client times out before this answer
-            return self.send(201, {"data": {"id": job_id, "status": "waiting"}})
+            return self.send(201, {"data": {"id": job_id, "status": "waiting", "terminal": False}})
         if path == "/__created" and method == "GET":
             return self.send(200, {"data": {"count": len(CREATED)}})
         if path == "/__requests" and method == "GET":
