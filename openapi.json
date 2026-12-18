@@ -1720,7 +1720,225 @@
         "required": [
           "error"
         ],
-        "type": "object"
+        "type": "object",
+        "x-rendobar-errors": [
+          {
+            "code": "UNAUTHORIZED",
+            "fix": "Send a current API key or access token as Authorization: Bearer rb_...",
+            "meaning": "The request carries no valid API key, access token or session.",
+            "status": 401
+          },
+          {
+            "code": "FORBIDDEN",
+            "fix": "Use a key or role with access, or ask an owner of the organization.",
+            "meaning": "The credential is valid but may not do this.",
+            "status": 403
+          },
+          {
+            "code": "INSUFFICIENT_SCOPE",
+            "fix": "Create a key with that scope, or re-authorize with it.",
+            "meaning": "The API key or token lacks the scope this endpoint needs. The message names it.",
+            "status": 403
+          },
+          {
+            "code": "INVALID_SIGNATURE",
+            "fix": "Nothing to do as a customer. Webhook signatures you verify are a separate check.",
+            "meaning": "A runner callback carried a bad signature. Only the runner fleet calls that endpoint.",
+            "status": 401
+          },
+          {
+            "code": "VALIDATION_ERROR",
+            "fix": "Fix the fields named in details, then resend.",
+            "meaning": "The body, query or params failed validation. details lists each problem.",
+            "status": 400
+          },
+          {
+            "code": "INVALID_JOB_TYPE",
+            "fix": "Pick a type from GET /jobs/types.",
+            "meaning": "The job type does not exist or cannot be submitted.",
+            "status": 400
+          },
+          {
+            "code": "FEATURE_NOT_ENABLED",
+            "fix": "Leave that feature out, or ask support to enable it.",
+            "meaning": "The request uses a feature still rolling out, and this account is not in the rollout yet.",
+            "status": 400
+          },
+          {
+            "code": "HTTP_ERROR",
+            "fix": "Send a well-formed request with a JSON body and a Content-Type: application/json header.",
+            "meaning": "The HTTP layer rejected the request before a route ran, such as malformed JSON. The response status is the real one.",
+            "status": 400
+          },
+          {
+            "code": "UPGRADE_REQUIRED",
+            "fix": "Open it with a WebSocket client.",
+            "meaning": "The endpoint only speaks WebSocket and the request was a plain HTTP call.",
+            "status": 426
+          },
+          {
+            "code": "INSUFFICIENT_CREDITS",
+            "fix": "Add credits or upgrade the plan, then resubmit.",
+            "meaning": "The balance cannot cover this job.",
+            "status": 402
+          },
+          {
+            "code": "PLAN_LIMIT",
+            "fix": "Reduce the request, or upgrade to the plan details names.",
+            "meaning": "The request exceeds a limit of the current plan, such as seats or job length. details lists what to change.",
+            "status": 403
+          },
+          {
+            "code": "STORAGE_QUOTA_EXCEEDED",
+            "fix": "Delete assets you no longer need, or upgrade the plan.",
+            "meaning": "The upload would take the organization past its stored-asset quota.",
+            "status": 402
+          },
+          {
+            "code": "PAYMENT_DECLINED",
+            "fix": "Update the payment method in billing, then retry.",
+            "meaning": "The card was declined, so the plan did not change.",
+            "status": 402
+          },
+          {
+            "code": "PAYMENT_METHOD_IN_USE",
+            "fix": "Add another payment method first, or cancel the plan.",
+            "meaning": "The payment method pays for the current plan and is the only one saved.",
+            "status": 400
+          },
+          {
+            "code": "FILE_TOO_LARGE",
+            "fix": "Send a smaller file, or upgrade the plan.",
+            "meaning": "The file is larger than the plan's maximum input size.",
+            "status": 413
+          },
+          {
+            "code": "RATE_LIMITED",
+            "fix": "Wait for Retry-After, then retry with backoff.",
+            "meaning": "Too many requests for this key or IP in the window. Retry-After says when to retry.",
+            "status": 429
+          },
+          {
+            "code": "TOO_MANY_CONNECTIONS",
+            "fix": "Close idle WebSocket connections, then reconnect.",
+            "meaning": "The organization already holds the maximum number of realtime connections.",
+            "status": 429
+          },
+          {
+            "code": "QUEUE_FULL",
+            "fix": "Wait for queued jobs to finish, or upgrade the plan.",
+            "meaning": "The organization already has the most jobs it may have queued.",
+            "status": 429
+          },
+          {
+            "code": "QUEUE_EXPIRED",
+            "fix": "Resubmit the job.",
+            "meaning": "The job waited in the queue past its limit and was dropped before it ran.",
+            "status": 400
+          },
+          {
+            "code": "NOT_FOUND",
+            "fix": "Check the id and that the key belongs to the right organization.",
+            "meaning": "The resource does not exist, or belongs to another organization.",
+            "status": 404
+          },
+          {
+            "code": "CONFLICT",
+            "fix": "Read the resource's state, or use a new idempotencyKey, then retry.",
+            "meaning": "The request clashes with the current state, or reuses an idempotencyKey with a different body.",
+            "status": 409
+          },
+          {
+            "code": "CHECKIN_ANSWERED",
+            "fix": "Nothing to do. Open a newer check-in if there is one.",
+            "meaning": "This check-in already has an answer.",
+            "status": 409
+          },
+          {
+            "code": "GONE",
+            "fix": "Create a new one.",
+            "meaning": "The resource existed but has expired, such as an upload session.",
+            "status": 410
+          },
+          {
+            "code": "RUNNER_ERROR",
+            "fix": "Resubmit. Contact support if it keeps happening.",
+            "meaning": "The machine that runs jobs failed or had no capacity. The job is retryable.",
+            "status": 502
+          },
+          {
+            "code": "RUNNER_TIMEOUT",
+            "fix": "Resubmit. Contact support if it keeps happening.",
+            "meaning": "The machine that runs jobs stopped answering. The job is retryable.",
+            "status": 504
+          },
+          {
+            "code": "ORG_SUSPENDED",
+            "fix": "Contact support.",
+            "meaning": "The organization is suspended.",
+            "status": 403
+          },
+          {
+            "code": "INPUT_URL_BLOCKED",
+            "fix": "Use a public https URL, or upload the file.",
+            "meaning": "An input URL points somewhere Rendobar will not fetch, such as a private address.",
+            "status": 400
+          },
+          {
+            "code": "INPUT_NOT_MEDIA",
+            "fix": "Use a direct link to the file.",
+            "meaning": "An input URL answered with a page, not a media file.",
+            "status": 422
+          },
+          {
+            "code": "INPUT_UNSUPPORTED",
+            "fix": "Convert it to a supported format or pick a job type that reads it.",
+            "meaning": "The input file is a format this job type cannot read.",
+            "status": 422
+          },
+          {
+            "code": "INPUT_FETCH_FAILED",
+            "fix": "Check the URL is public and still live, or upload the file.",
+            "meaning": "Rendobar could not download an input URL.",
+            "status": 400
+          },
+          {
+            "code": "INPUT_FETCH_STALLED",
+            "fix": "Retry, or host the file somewhere faster.",
+            "meaning": "An input host answered but then sent nothing for 30 s. Retried; the code names the cause once retries run out.",
+            "status": 400
+          },
+          {
+            "code": "PROCESSING_FAILED",
+            "fix": "Check the file plays locally, or try another encoding.",
+            "meaning": "The input was fetched but the file could not be processed.",
+            "status": 422
+          },
+          {
+            "code": "INTERNAL_ERROR",
+            "fix": "Retry. Contact support with the request id if it keeps happening.",
+            "meaning": "Something failed inside Rendobar.",
+            "status": 500
+          },
+          {
+            "code": "NOT_IMPLEMENTED",
+            "fix": "Use the documented alternative.",
+            "meaning": "The endpoint or option is not available yet.",
+            "status": 501
+          },
+          {
+            "code": "UPSTREAM_ERROR",
+            "fix": "Retry after a short wait.",
+            "meaning": "A service Rendobar calls refused or failed the request.",
+            "status": 502
+          },
+          {
+            "code": "NOT_CONFIGURED",
+            "fix": "Try later, or contact support.",
+            "meaning": "A required secret or binding is absent, so the feature is switched off.",
+            "status": 503
+          }
+        ]
       },
       "FfmpegParams": {
         "description": "Params of the ffmpeg job.",
@@ -4223,6 +4441,10 @@
             ],
             "type": "string"
           },
+          "terminal": {
+            "description": "Whether the job has reached a final state, as on GET /jobs/{id}. Always true here.",
+            "type": "boolean"
+          },
           "url": {
             "description": "Data URL of the result",
             "type": "string"
@@ -4230,7 +4452,8 @@
         },
         "required": [
           "id",
-          "status"
+          "status",
+          "terminal"
         ],
         "type": "object"
       },
@@ -4318,11 +4541,16 @@
               "waiting"
             ],
             "type": "string"
+          },
+          "terminal": {
+            "description": "Whether the job has reached a final state, as on GET /jobs/{id}. Always false for a new job.",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
-          "status"
+          "status",
+          "terminal"
         ],
         "type": "object"
       },
@@ -5374,11 +5602,16 @@
           "status": {
             "description": "That job's current status: any of waiting, dispatched, running, complete, failed, cancelled",
             "type": "string"
+          },
+          "terminal": {
+            "description": "Whether that job has reached a final state, as on GET /jobs/{id}",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "status",
+          "terminal",
           "idempotent"
         ],
         "type": "object"
@@ -5745,6 +5978,10 @@
             },
             "type": "array"
           },
+          "label": {
+            "description": "Display name in sentence case, for pickers and listings, e.g. \"Run an FFmpeg command\"",
+            "type": "string"
+          },
           "summary": {
             "description": "Short description",
             "type": "string"
@@ -5768,6 +6005,7 @@
         "required": [
           "type",
           "tag",
+          "label",
           "summary",
           "acceptsMedia",
           "useCases",
@@ -14444,7 +14682,8 @@
                 "example": {
                   "data": {
                     "id": "job_abc123def456",
-                    "status": "waiting"
+                    "status": "waiting",
+                    "terminal": false
                   }
                 },
                 "schema": {

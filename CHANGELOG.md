@@ -1,3 +1,24 @@
+## 2026-12-18T13:56Z
+
+4 changes: 0 error, 0 warning, 4 info
+info	[response-required-property-added] at /t/live.json
+	in API POST /jobs
+		added the required property `data/anyOf[#/components/schemas/JobCompletedOnSubmit]/terminal` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API POST /jobs
+		added the required property `data/anyOf[#/components/schemas/JobReplayed]/terminal` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API POST /jobs
+		added the required property `data/terminal` to the response with the `201` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /jobs/types
+		added the required property `data/items/label` to the response with the `200` status
+
+
+
 ## 2026-12-09T14:34Z
 
 14 changes: 0 error, 0 warning, 14 info
