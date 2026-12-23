@@ -659,6 +659,153 @@
         ],
         "type": "object"
       },
+      "AudioCensorParams": {
+        "description": "Params of the audio.censor job.",
+        "properties": {
+          "language": {
+            "default": "auto",
+            "description": "Spoken language as an ISO-639-1 code (en, es, ja), or `auto` to detect.",
+            "enum": [
+              "auto",
+              "en",
+              "zh",
+              "de",
+              "es",
+              "ru",
+              "ko",
+              "fr",
+              "ja",
+              "pt",
+              "tr",
+              "pl",
+              "ca",
+              "nl",
+              "ar",
+              "sv",
+              "it",
+              "id",
+              "hi",
+              "fi",
+              "vi",
+              "he",
+              "uk",
+              "el",
+              "ms",
+              "cs",
+              "ro",
+              "da",
+              "hu",
+              "ta",
+              "no",
+              "th",
+              "ur",
+              "hr",
+              "bg",
+              "lt",
+              "la",
+              "mi",
+              "ml",
+              "cy",
+              "sk",
+              "te",
+              "fa",
+              "lv",
+              "bn",
+              "sr",
+              "az",
+              "sl",
+              "kn",
+              "et",
+              "mk",
+              "br",
+              "eu",
+              "is",
+              "hy",
+              "ne",
+              "mn",
+              "bs",
+              "kk",
+              "sq",
+              "sw",
+              "gl",
+              "mr",
+              "pa",
+              "si",
+              "km",
+              "sn",
+              "yo",
+              "so",
+              "af",
+              "oc",
+              "ka",
+              "be",
+              "tg",
+              "sd",
+              "gu",
+              "am",
+              "yi",
+              "lo",
+              "uz",
+              "fo",
+              "ht",
+              "ps",
+              "tk",
+              "nn",
+              "mt",
+              "sa",
+              "lb",
+              "my",
+              "bo",
+              "tl",
+              "mg",
+              "as",
+              "tt",
+              "haw",
+              "ln",
+              "ha",
+              "ba",
+              "jw",
+              "su",
+              "yue"
+            ],
+            "type": "string"
+          },
+          "mode": {
+            "default": "bleep",
+            "description": "`bleep` plays a 1 kHz tone over each covered word. `silence` drops the audio to zero.",
+            "enum": [
+              "bleep",
+              "silence"
+            ],
+            "type": "string"
+          },
+          "profanity": {
+            "default": true,
+            "description": "Cover the built-in English profanity list. It applies to English speech only, `words` apply in every language.",
+            "type": "boolean"
+          },
+          "words": {
+            "default": [],
+            "description": "Words and phrases to cover, on top of the built-in list. Case and punctuation are ignored. A phrase matches consecutive spoken words. `*` is a wildcard inside a word.",
+            "examples": [
+              [
+                "acme",
+                "project falcon"
+              ]
+            ],
+            "items": {
+              "description": "A word or phrase. `*` stands for any run of letters, so `fuck*` matches fucking and fucker.",
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "[\\p{L}\\p{N}]",
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "BalanceDepletedData": {
         "properties": {
           "balance": {
@@ -6545,6 +6692,95 @@
         },
         "required": [
           "type"
+        ],
+        "type": "object"
+      },
+      "SubmitAudioCensorJob": {
+        "description": "Submit a audio.censor job.",
+        "properties": {
+          "callback": {
+            "description": "Per-job completion callback. On complete/failed/cancelled Rendobar POSTs the standard job envelope to this URL.",
+            "properties": {
+              "events": {
+                "description": "Opt into EXTRA non-terminal events. The terminal events (complete/failed/cancelled) always fire and cannot be filtered out, so a waiter can never hang. Today the only opt-in extra is job.started (a progress ping fired when the job starts running).",
+                "items": {
+                  "enum": [
+                    "job.started"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "headers": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Custom request headers (e.g. an Authorization bearer) sent with the callback POST. Lets it hit an authed target like Cloudflare's Workflows events endpoint directly. Framing and X-Rendobar-* headers are reserved.",
+                "type": "object"
+              },
+              "url": {
+                "description": "HTTPS URL Rendobar POSTs the job result to on a terminal state",
+                "format": "uri",
+                "type": "string"
+              },
+              "verify": {
+                "description": "Opt into signing: when true, the callback POST carries an X-Rendobar-Signature (HMAC-SHA256, same scheme as webhooks). Verify it with your org callback signing secret (GET /orgs/current/callback-secret) via the SDK's verifyWebhook(). Default false leaves the callback unsigned.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "type": "object"
+          },
+          "destinations": {
+            "description": "Where to deliver the output once the job completes, as storage://<id>[/<folder or path template>]. A bare id uses the connection's output path template. A folder (storage://prod-media/exports) keeps that template's file name inside the folder. A path containing a token ({job_id} {ext} {source_name} {date}) or ending in a file name is used as written. The whole output is delivered: a single file at that path, a multi-file output as a folder named after that path without its extension, and any structured data as a .json file with the same name (the whole path when the job returns only data).",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "forceAsync": {
+            "default": false,
+            "description": "Force async dispatch even for sync-eligible job types",
+            "type": "boolean"
+          },
+          "idempotencyKey": {
+            "description": "Idempotency key to prevent duplicate job creation. Resending the same request with the same key returns the job it created. Reusing the key with a different type, inputs or params is a 409 CONFLICT naming that job.",
+            "maxLength": 256,
+            "type": "string"
+          },
+          "inputs": {
+            "additionalProperties": {},
+            "default": {},
+            "description": "Input files (e.g., { source: 'https://...' })",
+            "type": "object"
+          },
+          "label": {
+            "description": "A short name for this job, such as \"Trim intro for episode 12\". Shown in the dashboard and returned with the job as `label`.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/AudioCensorParams"
+          },
+          "type": {
+            "const": "audio.censor",
+            "description": "Job type",
+            "type": "string"
+          },
+          "wait": {
+            "description": "Seconds (0 to 45) to hold the response until the job is complete, failed or cancelled. When the time runs out the job is returned as it stands, never an error: poll GET /jobs/{id} again. Do not resubmit.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "params"
         ],
         "type": "object"
       },
@@ -14617,6 +14853,9 @@
               },
               "schema": {
                 "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SubmitAudioCensorJob"
+                  },
                   {
                     "$ref": "#/components/schemas/SubmitCaptionBurnJob"
                   },
