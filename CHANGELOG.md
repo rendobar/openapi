@@ -1,3 +1,8 @@
+## 2026-12-24T13:36Z
+
+No changes to report, but the specs are different.
+Run 'oasdiff diff' to see structural differences.
+
 ## 2026-12-24T05:54Z
 
 4 changes: 0 error, 0 warning, 4 info

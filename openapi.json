@@ -11815,7 +11815,7 @@
     },
     "/billing/history/{id}": {
       "get": {
-        "description": "Returns one invoice or receipt of the current organization: seller, buyer, lines, tax, totals and how it was paid. Every figure is the payment provider's. A purchase made before the move to the current provider has no document here; its PDF routes still work.",
+        "description": "Returns one invoice or receipt of the current organization: seller, buyer, lines, tax, totals and how it was paid. Every figure is the payment provider's. A purchase made before the move to the current provider has no document here; its PDF routes serve the files it has.",
         "operationId": "getBillingDocument",
         "parameters": [
           {
