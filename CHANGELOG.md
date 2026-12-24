@@ -1,3 +1,24 @@
+## 2026-12-24T05:54Z
+
+4 changes: 0 error, 0 warning, 4 info
+info	[request-property-deprecated] at /t/live.json
+	in API POST /billing/checkout/credits
+		request property `interval` deprecated
+
+info	[endpoint-deprecated] at /t/live.json
+	in API DELETE /billing/credit-schedule
+		endpoint deprecated
+
+info	[response-property-deprecated] at /t/live.json
+	in API GET /billing/state
+		response property `data/creditSchedule` deprecated
+
+info	[response-property-deprecated] at /t/live.json
+	in API GET /billing/state
+		response property `data/subscription/paymentMethodNeededBy` deprecated
+
+
+
 ## 2026-12-18T13:56Z
 
 4 changes: 0 error, 0 warning, 4 info

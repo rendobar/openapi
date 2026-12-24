@@ -10284,7 +10284,7 @@
     },
     "/billing/checkout/credits": {
       "post": {
-        "description": "Creates a checkout session for a credit purchase. Minimum $10. Pass interval \"month\" to start a recurring monthly top-up instead of a one-time purchase.",
+        "description": "Creates a checkout session for a credit purchase. Minimum $10. Credits are bought once. A monthly top-up is not available, so a request with interval \"month\" is refused.",
         "operationId": "createCreditsCheckout",
         "requestBody": {
           "content": {
@@ -10297,7 +10297,8 @@
                     "type": "number"
                   },
                   "interval": {
-                    "description": "Omit for a one-time purchase. \"month\" starts a recurring top-up of the same amount every month.",
+                    "deprecated": true,
+                    "description": "Deprecated. A monthly top-up is not available, so \"month\" is refused. Omit it: credits are bought once. The field will be removed in the next major.",
                     "enum": [
                       "month"
                     ],
@@ -10986,7 +10987,8 @@
     },
     "/billing/credit-schedule": {
       "delete": {
-        "description": "Stops a recurring monthly credit top-up at the end of the current period. Does not affect the plan subscription.",
+        "deprecated": true,
+        "description": "Deprecated. Recurring monthly credit top-ups are no longer offered, so this always answers 404. Does not affect the plan subscription.",
         "operationId": "cancelCreditSchedule",
         "responses": {
           "204": {
@@ -11033,7 +11035,8 @@
         "summary": "Cancel the recurring credit top-up",
         "tags": [
           "Billing"
-        ]
+        ],
+        "x-deprecated-since": "2026-12-24"
       }
     },
     "/billing/details": {
@@ -12158,7 +12161,7 @@
     },
     "/billing/history/{id}/pdf": {
       "get": {
-        "description": "Redirects to the invoice PDF for an order, generating the invoice first when none exists. An invoice needs a billing address; the receipt route does not.",
+        "description": "Redirects to the invoice PDF of an order. Answers 409 when the order cannot have an invoice. If it has a receipt, the receipt route serves its document.",
         "operationId": "getInvoicePdf",
         "parameters": [
           {
@@ -12184,7 +12187,7 @@
                 }
               }
             },
-            "description": "The order has no billing address, so no invoice can be issued"
+            "description": "No longer returned"
           },
           "404": {
             "content": {
@@ -12204,7 +12207,7 @@
                 }
               }
             },
-            "description": "The invoice is still being prepared"
+            "description": "The order cannot have an invoice"
           }
         },
         "security": [
@@ -12222,7 +12225,7 @@
     },
     "/billing/history/{id}/receipt": {
       "get": {
-        "description": "Redirects to the receipt PDF for a specific paid order. Every paid order has one, with no billing address needed.",
+        "description": "Redirects to the receipt PDF of an order. Answers 404 when the order has no receipt.",
         "operationId": "getReceiptPdf",
         "parameters": [
           {
@@ -12258,7 +12261,7 @@
                 }
               }
             },
-            "description": "The receipt is still being prepared"
+            "description": "No longer returned"
           }
         },
         "security": [
@@ -12981,7 +12984,8 @@
                           "type": "number"
                         },
                         "creditSchedule": {
-                          "description": "Active recurring credit top-up, or null when the org has none",
+                          "deprecated": true,
+                          "description": "Deprecated, always null: recurring credit top-ups are no longer offered. Kept so existing clients still parse the response.",
                           "properties": {
                             "amountCents": {
                               "description": "Amount added each month, in cents",
@@ -13114,7 +13118,8 @@
                               "type": "boolean"
                             },
                             "paymentMethodNeededBy": {
-                              "description": "Unix ms by which this plan needs a payment method saved with Rendobar's current payment provider to keep renewing, or null when nothing is needed",
+                              "deprecated": true,
+                              "description": "Deprecated, always null. Kept so existing clients still parse the response.",
                               "type": [
                                 "integer",
                                 "null"
@@ -17424,7 +17429,7 @@
                       "name": "Pro"
                     },
                     "subscription": {
-                      "adapterId": "polar",
+                      "adapterId": "stripe",
                       "currentPeriodEnd": 1710259200000,
                       "currentPeriodStart": 1707580800000,
                       "planId": "pro",
@@ -17574,7 +17579,7 @@
                         "subscription": {
                           "properties": {
                             "adapterId": {
-                              "description": "Payment provider (stripe|polar|manual)",
+                              "description": "Payment provider: stripe or manual. Older records may carry a retired value.",
                               "type": "string"
                             },
                             "currentPeriodEnd": {
