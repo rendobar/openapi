@@ -1,3 +1,20 @@
+## 2026-12-25T13:27Z
+
+3 changes: 0 error, 0 warning, 3 info
+info	[response-optional-property-added] at /t/live.json
+	in API GET /jobs
+		added the optional property `data/items/oneOf[#/components/schemas/JobWaiting]/waitingReason` to the response with the `200` status
+
+info	[response-optional-property-added] at /t/live.json
+	in API POST /jobs
+		added the optional property `data/oneOf[#/components/schemas/JobWaiting]/waitingReason` to the response with the `202` status
+
+info	[response-optional-property-added] at /t/live.json
+	in API GET /jobs/{id}
+		added the optional property `data/oneOf[#/components/schemas/JobWaiting]/waitingReason` to the response with the `200` status
+
+
+
 ## 2026-12-24T13:36Z
 
 No changes to report, but the specs are different.
