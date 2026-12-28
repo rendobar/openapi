@@ -3074,6 +3074,10 @@
       },
       "GenModel": {
         "properties": {
+          "bestFor": {
+            "description": "What this model does best, in a sentence. Empty when we have not written it yet.",
+            "type": "string"
+          },
           "enhanceDefault": {
             "description": "Whether prompt enhancement defaults to on for this model",
             "type": "boolean"
@@ -3088,6 +3092,14 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "license": {
+            "description": "Licence of the model weights, for example Apache-2.0. Empty when not recorded.",
+            "type": "string"
+          },
+          "limits": {
+            "description": "Known weaknesses, from our own tests where we have them. Empty when none are recorded.",
+            "type": "string"
           },
           "maxRefImages": {
             "description": "Max reference images accepted (0 for generate-only models)",
@@ -3108,6 +3120,14 @@
               "High",
               "Highest"
             ]
+          },
+          "release": {
+            "description": "Who may run this model: ga is open to every workspace, internal only to Rendobar's own. A workspace never sees a model it cannot run.",
+            "enum": [
+              "ga",
+              "internal"
+            ],
+            "type": "string"
           },
           "status": {
             "description": "Model availability status",
@@ -3177,6 +3197,10 @@
           "jobs",
           "tier",
           "underReview",
+          "release",
+          "bestFor",
+          "limits",
+          "license",
           "priceTier",
           "maxRefImages",
           "steps",
@@ -3192,9 +3216,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3234,9 +3297,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3276,9 +3378,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3318,9 +3459,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3360,9 +3540,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "guidance": {
                 "description": "How strictly to follow the instruction. Higher is stricter.",
@@ -3419,9 +3638,146 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
+              },
+              "guidance": {
+                "description": "How strictly to follow the instruction. Higher is stricter.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "number"
+              },
+              "height": {
+                "description": "Requested output height in pixels. Snapped to what the model can render.",
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "integer"
+              },
+              "model": {
+                "const": "qwen-image-edit-2511-bf16",
+                "type": "string"
+              },
+              "negativePrompt": {
+                "description": "What to keep out of the edited image.",
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "prompt": {
+                "description": "What you want. For image.edit, describe the change to make. Plain language, no special syntax.",
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "seed": {
+                "description": "Fixed seed for a reproducible result. The seed used is echoed back.",
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "steps": {
+                "description": "Denoise steps. More steps means more detail and more time.",
+                "maximum": 40,
+                "minimum": 20,
+                "type": "integer"
+              },
+              "width": {
+                "description": "Requested output width in pixels. Snapped to what the model can render.",
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "enhancePrompt": {
+                "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
+                "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3472,9 +3828,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3514,9 +3909,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3556,9 +3990,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3598,9 +4071,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3640,9 +4152,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3682,9 +4233,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3730,9 +4320,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "guidance": {
                 "description": "How strictly to follow the prompt. Higher is stricter.",
@@ -3789,9 +4418,146 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
+              },
+              "guidance": {
+                "description": "How strictly to follow the prompt. Higher is stricter.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "number"
+              },
+              "height": {
+                "description": "Requested output height in pixels. Snapped to what the model can render.",
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "integer"
+              },
+              "model": {
+                "const": "qwen-image-2512-bf16",
+                "type": "string"
+              },
+              "negativePrompt": {
+                "description": "What to keep out of the image.",
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "prompt": {
+                "description": "What you want. For image.edit, describe the change to make. Plain language, no special syntax.",
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "seed": {
+                "description": "Fixed seed for a reproducible result. The seed used is echoed back.",
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "steps": {
+                "description": "Denoise steps. More steps means more detail and more time.",
+                "maximum": 50,
+                "minimum": 20,
+                "type": "integer"
+              },
+              "width": {
+                "description": "Requested output width in pixels. Snapped to what the model can render.",
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "enhancePrompt": {
+                "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
+                "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "height": {
                 "description": "Requested output height in pixels. Snapped to what the model can render.",
@@ -3837,9 +4603,48 @@
           {
             "additionalProperties": false,
             "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
               "enhancePrompt": {
                 "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
                 "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
               },
               "guidance": {
                 "description": "How strictly to follow the prompt. Higher is stricter.",
@@ -3873,6 +4678,87 @@
                 "description": "Denoise steps. More steps means more detail and more time.",
                 "maximum": 50,
                 "minimum": 10,
+                "type": "integer"
+              },
+              "width": {
+                "description": "Requested output width in pixels. Snapped to what the model can render.",
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "aspectRatio": {
+                "description": "Shape of the image. The model picks its closest native size near its usual pixel count. Send this or width and height, not both.",
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                  "AspectRatio1_1",
+                  "AspectRatio16_9",
+                  "AspectRatio9_16",
+                  "AspectRatio4_3",
+                  "AspectRatio3_4",
+                  "AspectRatio3_2",
+                  "AspectRatio2_3",
+                  "AspectRatio21_9"
+                ]
+              },
+              "count": {
+                "description": "How many images to make, 1 to 10. Defaults to 1. The model loads once and draws them one after another, with seeds seed, seed+1, and so on. With more than 1, every image is in output.files and output.file is null. If only some finish, the job completes with those and output.data is { requested, produced }.",
+                "maximum": 10,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "enhancePrompt": {
+                "description": "Rewrite the prompt for the model before generating. Defaults per model; omit to keep the model's default.",
+                "type": "boolean"
+              },
+              "format": {
+                "description": "File format of each image: webp (default), png or jpeg. jpeg has no transparency, so transparent areas turn white.",
+                "enum": [
+                  "webp",
+                  "png",
+                  "jpeg"
+                ],
+                "type": "string"
+              },
+              "height": {
+                "description": "Requested output height in pixels. Snapped to what the model can render.",
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "integer"
+              },
+              "model": {
+                "const": "ming-image-0.2-design",
+                "type": "string"
+              },
+              "prompt": {
+                "description": "What you want. For image.edit, describe the change to make. Plain language, no special syntax.",
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "seed": {
+                "description": "Fixed seed for a reproducible result. The seed used is echoed back.",
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
                 "type": "integer"
               },
               "width": {
@@ -5674,7 +6560,7 @@
         "description": "Job output. Present only when status is complete.",
         "properties": {
           "data": {
-            "description": "Job-type-specific computed result (probe result, detections, transcript). Shape varies per job type. Null when the job produced no structured data. For an ffprobe job it is an FfprobeResult (#/components/schemas/FfprobeResult)."
+            "description": "Job-type-specific computed result (probe result, detections, transcript). Shape varies per job type. Null when the job produced no structured data. For an ffprobe job it is an FfprobeResult (#/components/schemas/FfprobeResult). For an image set (count above 1) that came back short it is { requested, produced }."
           },
           "expiresAt": {
             "description": "Unix ms when the file URLs expire. Present iff `files` is non-empty.",
@@ -16896,7 +17782,7 @@
     },
     "/models": {
       "get": {
-        "description": "List available image.generate, image.edit and image.upscale models with pricing, tier, and capability metadata. Filter to a single job type with ?job=.",
+        "description": "List the generation models this workspace can run, with price tier, capabilities, what each is best for, its limits and its licence. Filter to a single job type with ?job=.",
         "operationId": "listModels",
         "parameters": [
           {

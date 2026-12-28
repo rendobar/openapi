@@ -1,3 +1,40 @@
+## 2026-12-28T10:26Z
+
+8 changes: 2 error, 0 warning, 6 info
+error	[request-property-one-of-removed] at /a/openapi.json
+	in API POST /jobs
+		removed `subschema #1, subschema #2, subschema #3, subschema #4, subschema #5, subschema #6` from the `anyOf[#/components/schemas/SubmitImageEditJob]/params` request property `oneOf` list
+
+error	[request-property-one-of-removed] at /a/openapi.json
+	in API POST /jobs
+		removed `subschema #1, subschema #2, subschema #3, subschema #4, subschema #5, subschema #6, subschema #7, subschema #8, subschema #9` from the `anyOf[#/components/schemas/SubmitImageGenerateJob]/params` request property `oneOf` list
+
+info	[request-property-one-of-added] at /t/live.json
+	in API POST /jobs
+		added `subschema #1, subschema #2, subschema #3, subschema #4, subschema #5, subschema #6, subschema #7` to the `anyOf[#/components/schemas/SubmitImageEditJob]/params` request property `oneOf` list
+
+info	[request-property-one-of-added] at /t/live.json
+	in API POST /jobs
+		added `subschema #1, subschema #2, subschema #3, subschema #4, subschema #5, subschema #6, subschema #7, subschema #8, subschema #9, subschema #10, subschema #11` to the `anyOf[#/components/schemas/SubmitImageGenerateJob]/params` request property `oneOf` list
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /models
+		added the required property `data/items/bestFor` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /models
+		added the required property `data/items/license` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /models
+		added the required property `data/items/limits` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /models
+		added the required property `data/items/release` to the response with the `200` status
+
+
+
 ## 2026-12-28T07:54Z
 
 No changes to report, but the specs are different.
