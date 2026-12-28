@@ -1509,7 +1509,7 @@
           },
           "dryRun": {
             "default": false,
-            "description": "Return a predicted result (size, quality, cost) without encoding.",
+            "description": "Run the probe encodes and return the predicted size, quality and cost without writing an output file. Billed about the same as the real job; use it to pick settings, not to check price.",
             "type": "boolean"
           },
           "effort": {
@@ -15301,7 +15301,7 @@
     },
     "/jobs/types/{type}/schema": {
       "get": {
-        "description": "Get connector-neutral parameter field descriptors for a single active job type. Returns flat typed fields (string, number, boolean, options, or json for nested params) plus the raw JSON Schema for advanced consumers. Used by the no-code connectors to render dynamic forms. Public \u2014 no credential required.",
+        "description": "Get connector-neutral parameter field descriptors for a single GA job type. Returns flat typed fields (string, number, boolean, options, or json for nested params) plus the raw JSON Schema for advanced consumers. Used by the no-code connectors to render dynamic forms. Public \u2014 no credential required.",
         "operationId": "getJobTypeSchema",
         "parameters": [
           {
