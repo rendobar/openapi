@@ -1962,6 +1962,18 @@
             "status": 403
           },
           {
+            "code": "USAGE_CAP_REACHED",
+            "fix": "Retry after the next UTC day starts. Retrying sooner does not help.",
+            "meaning": "The integration reached its daily charge ceiling for this workspace.",
+            "status": 403
+          },
+          {
+            "code": "WORKSPACE_NOT_BOUND",
+            "fix": "Sign in to the integration again, then resend.",
+            "meaning": "The OAuth token was issued before grants were tied to one workspace, and this endpoint needs one that is.",
+            "status": 403
+          },
+          {
             "code": "STORAGE_QUOTA_EXCEEDED",
             "fix": "Delete assets you no longer need, or upgrade the plan.",
             "meaning": "The upload would take the organization past its stored-asset quota.",
@@ -3105,6 +3117,24 @@
             "description": "Max reference images accepted (0 for generate-only models)",
             "type": "integer"
           },
+          "paramRanges": {
+            "additionalProperties": {
+              "properties": {
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "max"
+              ],
+              "type": "object"
+            },
+            "description": "The model's own bounds on numeric params, by dotted path, both ends allowed. A value outside is refused, never clamped. Empty when the model declares none.",
+            "type": "object"
+          },
           "priceTier": {
             "description": "Relative price, cheapest ($) to priciest ($$$$). Not a dollar estimate.",
             "enum": [
@@ -3159,6 +3189,13 @@
               "null"
             ]
           },
+          "supportedParams": {
+            "description": "The optional params this model honours, as dotted paths such as tracks.bpm. A job that sets an optional param the model does not list is refused. Empty for a model whose job has no per-model params.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "supports": {
             "properties": {
               "guidance": {
@@ -3206,6 +3243,8 @@
           "steps",
           "supports",
           "enhanceDefault",
+          "supportedParams",
+          "paramRanges",
           "status"
         ],
         "type": "object"
@@ -7071,6 +7110,262 @@
           "chainsWith"
         ],
         "type": "object"
+      },
+      "JobValidation": {
+        "oneOf": [
+          {
+            "properties": {
+              "confirm": {
+                "description": "The settings that matter in one line, to put to the user before a long submit. Only on job types that write one.",
+                "type": "string"
+              },
+              "costNote": {
+                "description": "What the job is metered on, in one line, for job types that quote no price before the run.",
+                "type": "string"
+              },
+              "estimate": {
+                "description": "Not returned yet.",
+                "properties": {
+                  "highUsd": {
+                    "description": "The high end of the expected charge.",
+                    "type": "number"
+                  },
+                  "lowUsd": {
+                    "description": "The low end of the expected charge.",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "lowUsd",
+                  "highUsd"
+                ],
+                "type": "object"
+              },
+              "resolved": {
+                "additionalProperties": {},
+                "description": "The params as the job would run them, defaults filled in. A setting only a submit can know (a drawn seed, an input file's format) is null here.",
+                "type": "object"
+              },
+              "type": {
+                "description": "The job type, its canonical name when you passed an alias.",
+                "type": "string"
+              },
+              "valid": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "warnings": {
+                "description": "What runs but not as written. These do not stop a submit.",
+                "items": {
+                  "properties": {
+                    "code": {
+                      "description": "Stable machine code. Branch on this, never on the message.",
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "What is wrong and how to fix it.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Where in the request it is, as keys and indexes.",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "type": "array"
+                    },
+                    "upgradeTo": {
+                      "description": "Only on a request above your plan: the cheapest plan that runs it, or null when only an enterprise plan does.",
+                      "enum": [
+                        "pro",
+                        "studio",
+                        "max",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "valid",
+              "type",
+              "resolved",
+              "warnings"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "costNote": {
+                "description": "What the job is metered on, in one line, for job types that quote no price before the run.",
+                "type": "string"
+              },
+              "issues": {
+                "description": "Fields that did not parse.",
+                "items": {
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "message"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "problems": {
+                "description": "Rule failures, each with a machine code.",
+                "items": {
+                  "properties": {
+                    "code": {
+                      "description": "Stable machine code. Branch on this, never on the message.",
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "What is wrong and how to fix it.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Where in the request it is, as keys and indexes.",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "type": "array"
+                    },
+                    "upgradeTo": {
+                      "description": "Only on a request above your plan: the cheapest plan that runs it, or null when only an enterprise plan does.",
+                      "enum": [
+                        "pro",
+                        "studio",
+                        "max",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "type": {
+                "type": "string"
+              },
+              "valid": {
+                "enum": [
+                  false
+                ],
+                "type": "boolean"
+              },
+              "warnings": {
+                "items": {
+                  "properties": {
+                    "code": {
+                      "description": "Stable machine code. Branch on this, never on the message.",
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "What is wrong and how to fix it.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Where in the request it is, as keys and indexes.",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "type": "array"
+                    },
+                    "upgradeTo": {
+                      "description": "Only on a request above your plan: the cheapest plan that runs it, or null when only an enterprise plan does.",
+                      "enum": [
+                        "pro",
+                        "studio",
+                        "max",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "valid",
+              "type",
+              "problems",
+              "issues",
+              "warnings"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "JobWaiting": {
         "properties": {
@@ -14417,6 +14712,13 @@
                             "description": "Bonus credits in dollars",
                             "type": "number"
                           },
+                          "client": {
+                            "description": "The integration that made a usage_charge entry; null for other entries",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "description": "Unix timestamp in milliseconds",
                             "type": "integer"
@@ -14462,6 +14764,7 @@
                           "jobType",
                           "balanceAfter",
                           "paymentMethod",
+                          "client",
                           "createdAt"
                         ],
                         "type": "object"
@@ -16293,6 +16596,95 @@
         "x-scope-exempt": "public: the parameter schema is documentation, and connectors fetch it unauthenticated"
       }
     },
+    "/jobs/validate": {
+      "post": {
+        "description": "Check a job request without running it. Free, and nothing is stored. Every job type gets the checks its schema makes. Job types with deeper checks also return each rule problem with a stable machine code, warnings, and `resolved`: every setting as the job would run it, defaults filled in. Fields that did not parse come back in `issues`.",
+        "operationId": "validateJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "inputs": {
+                    "additionalProperties": {},
+                    "default": {},
+                    "description": "Exactly what you would send as `inputs`.",
+                    "type": "object"
+                  },
+                  "params": {
+                    "additionalProperties": {},
+                    "default": {},
+                    "description": "Exactly what you would send as `params`.",
+                    "type": "object"
+                  },
+                  "type": {
+                    "description": "The job type you would submit.",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/JobValidation"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The verdict. Branch on `valid`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is not valid, or the job type is unknown"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "jobs:write"
+            ]
+          }
+        ],
+        "summary": "Validate a job",
+        "tags": [
+          "Jobs"
+        ]
+      }
+    },
     "/jobs/{id}": {
       "get": {
         "description": "Retrieve details of a specific job. If the job is complete with an output, includes a download URL.",
@@ -16728,6 +17120,1099 @@
         ]
       }
     },
+    "/jobs/{id}/live": {
+      "get": {
+        "description": "Returns what a running job has reported so far: its steps, progress, recent logs and resource samples, as the same events the realtime stream sends. Read it once when you start watching a job mid-run, then follow the stream.",
+        "operationId": "getJobLive",
+        "parameters": [
+          {
+            "description": "Job ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Job ID",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "events": {
+                          "description": "The job's past live events, oldest first. Empty for a job that is not running.",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "jobType": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "enum": [
+                                      "waiting"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.created"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "jobType",
+                                  "status"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "error": {
+                                    "type": "string"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "price": {
+                                    "type": "number"
+                                  },
+                                  "priceFormatted": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.status"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "status"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.result"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "fromRegion": {
+                                    "type": "string"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "toRegion": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.region_failover"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "fromRegion",
+                                  "toRegion"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "balance": {
+                                    "type": "number"
+                                  },
+                                  "balanceFormatted": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "txnAmount": {
+                                    "type": "number"
+                                  },
+                                  "txnType": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "balance.updated"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "balance"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "cancelAtPeriodEnd": {
+                                    "type": "boolean"
+                                  },
+                                  "planId": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "subscription.updated"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "planId",
+                                  "status"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "apikeys.updated"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "storage.connected"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "id",
+                                  "timestamp"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "storage.removed"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "id",
+                                  "timestamp"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "storage.problem"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "id",
+                                  "timestamp"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "href": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "requiresAck": {
+                                    "type": "boolean"
+                                  },
+                                  "severity": {
+                                    "enum": [
+                                      "info",
+                                      "success",
+                                      "warning",
+                                      "error"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "notification"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "severity",
+                                  "title",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "slug": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "org.updated"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "name",
+                                  "slug",
+                                  "timestamp"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "reason": {
+                                    "enum": [
+                                      "removed",
+                                      "left"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "role": {
+                                    "enum": [
+                                      "owner",
+                                      "admin",
+                                      "member",
+                                      null
+                                    ],
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "member.updated"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "userId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "userId",
+                                  "role",
+                                  "timestamp"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "cpu": {
+                                    "type": "number"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "machine": {
+                                    "type": "string"
+                                  },
+                                  "memory": {
+                                    "type": "number"
+                                  },
+                                  "region": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.context"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "timestamp",
+                                  "machine"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "eta": {
+                                    "type": "number"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "metrics": {
+                                    "additionalProperties": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "type": "object"
+                                  },
+                                  "phase": {
+                                    "enum": [
+                                      "preparing",
+                                      "processing",
+                                      "finalizing"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "progress": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "step": {
+                                    "type": "string"
+                                  },
+                                  "stepProgress": {
+                                    "type": "number"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.progress"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "timestamp",
+                                  "progress",
+                                  "step"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "allocatedCores": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "cpuCores": {
+                                    "type": "number"
+                                  },
+                                  "cpuPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "cpuPressurePct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "cpuThrottledPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "diskRMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "diskUsedMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "diskWMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuDecPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuEncPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuMemBwPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuMemTotalMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuMemUsedMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuPowerW": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuTempC": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ioPressurePct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "machineId": {
+                                    "default": null,
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "machineLabel": {
+                                    "default": null,
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "memLimitMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "memPressurePct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "memUsedMB": {
+                                    "type": "number"
+                                  },
+                                  "netRxMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "netTxMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "threads": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "timestamp": {
+                                    "type": "integer"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.resources"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "timestamp",
+                                  "cpuCores",
+                                  "memUsedMB",
+                                  "type",
+                                  "jobId"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "allocatedCores": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "cpuCores": {
+                                    "type": "number"
+                                  },
+                                  "cpuPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "cpuPressurePct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "cpuThrottledPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "diskRMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "diskUsedMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "diskWMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuDecPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuEncPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuMemBwPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuMemTotalMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuMemUsedMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuPct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuPowerW": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "gpuTempC": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ioPressurePct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "machineId": {
+                                    "default": null,
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "machineLabel": {
+                                    "default": null,
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "memLimitMB": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "memPressurePct": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "memUsedMB": {
+                                    "type": "number"
+                                  },
+                                  "netRxMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "netTxMBps": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "threads": {
+                                    "default": null,
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "timestamp": {
+                                    "type": "integer"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.metrics"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "timestamp",
+                                  "cpuCores",
+                                  "memUsedMB",
+                                  "type",
+                                  "jobId"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "durationMs": {
+                                    "type": "number"
+                                  },
+                                  "index": {
+                                    "type": "number"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "step": {
+                                    "type": "string"
+                                  },
+                                  "stepName": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "total": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.step"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "step",
+                                  "stepName",
+                                  "status",
+                                  "index",
+                                  "total"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "durationMs": {
+                                    "type": "number"
+                                  },
+                                  "event": {
+                                    "type": "string"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "level": {
+                                    "enum": [
+                                      "info",
+                                      "warn",
+                                      "error",
+                                      "debug"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "meta": {
+                                    "additionalProperties": {},
+                                    "type": "object"
+                                  },
+                                  "step": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.log"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "level",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "data": {
+                                    "maxLength": 64000,
+                                    "type": "string"
+                                  },
+                                  "height": {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "progress": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "seq": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "timestamp": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "job.preview"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "jobId",
+                                  "timestamp",
+                                  "seq",
+                                  "progress",
+                                  "width",
+                                  "height",
+                                  "data"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "type": {
+                                    "enum": [
+                                      "replay.done"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "properties": {
+                                  "reason": {
+                                    "enum": [
+                                      "buffer_overflow",
+                                      "server_restart"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "enum": [
+                                      "resync"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "reason"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "events"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The job's recent live events"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Job not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "jobs:read"
+            ]
+          }
+        ],
+        "summary": "Get a running job's recent live events",
+        "tags": [
+          "Jobs"
+        ]
+      }
+    },
     "/jobs/{id}/logs": {
       "get": {
         "description": "Retrieve execution logs for a completed job. Returns structured log entries with timestamps, levels, and step associations.",
@@ -16971,6 +18456,20 @@
                               "null"
                             ]
                           },
+                          "machineId": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "machineLabel": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "memLimitMB": {
                             "default": null,
                             "type": [
@@ -17204,6 +18703,20 @@
                             "default": null,
                             "type": [
                               "number",
+                              "null"
+                            ]
+                          },
+                          "machineId": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "machineLabel": {
+                            "default": null,
+                            "type": [
+                              "string",
                               "null"
                             ]
                           },

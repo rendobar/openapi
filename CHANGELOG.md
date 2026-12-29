@@ -1,3 +1,44 @@
+## 2026-12-29T18:40Z
+
+9 changes: 0 error, 0 warning, 9 info
+info	[response-required-property-added] at /t/live.json
+	in API GET /billing/transactions
+		added the required property `data/items/client` to the response with the `200` status
+
+info	[endpoint-added] at /t/live.json
+	in API POST /jobs/validate
+		endpoint added
+
+info	[endpoint-added] at /t/live.json
+	in API GET /jobs/{id}/live
+		endpoint added
+
+info	[response-optional-property-added] at /t/live.json
+	in API GET /jobs/{id}/metrics
+		added the optional property `data/items/machineId` to the response with the `200` status
+
+info	[response-optional-property-added] at /t/live.json
+	in API GET /jobs/{id}/metrics
+		added the optional property `data/items/machineLabel` to the response with the `200` status
+
+info	[response-optional-property-added] at /t/live.json
+	in API GET /jobs/{id}/resources
+		added the optional property `data/items/machineId` to the response with the `200` status
+
+info	[response-optional-property-added] at /t/live.json
+	in API GET /jobs/{id}/resources
+		added the optional property `data/items/machineLabel` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /models
+		added the required property `data/items/paramRanges` to the response with the `200` status
+
+info	[response-required-property-added] at /t/live.json
+	in API GET /models
+		added the required property `data/items/supportedParams` to the response with the `200` status
+
+
+
 ## 2026-12-28T10:26Z
 
 8 changes: 2 error, 0 warning, 6 info
